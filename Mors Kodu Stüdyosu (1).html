@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mors Kodu Stüdyosu</title>
+    <style>
+        /* Temel sıfırlama ve koyu slate/emerald tasarım sistemi */
+        :root {
+            --bg-main: #080d1a;
+            --bg-panel: #0f172a;
+            --bg-card: #131d33;
+            --bg-input: #090f1d;
+            --border-subtle: #1e293b;
+            --border-strong: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #34d399;
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --accent-border: rgba(16, 185, 129, 0.35);
+            --danger: #f43f5e;
+            --danger-hover: #fb7185;
+            --warn: #f59e0b;
+            --sky: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+        }
+
+        /* Üst başlık */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 25;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .header-inner {
+                padding: 14px 24px;
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .signal-lamp {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .signal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: #475569;
+            transition: transform 0.06s ease, background-color 0.06s ease, box-shadow 0.06s ease;
+        }
+
+        .signal-dot.on {
+            background: var(--accent-hover);
+            box-shadow: 0 0 14px rgba(52, 211, 153, 0.85);
+            transform: scale(1.2);
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge-pill {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            border: 1px solid var(--accent-border);
+        }
+
+        .brand-sub {
+            margin: 2px 0 0;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .headphone-note {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 12px;
+            border-radius: 10px;
+        }
+
+        /* Paneller ve grid */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        @media (min-width: 768px) {
+            .panel {
+                padding: 20px;
+            }
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 960px) {
+            .controls-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .control-item label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .control-val {
+            color: var(--accent-hover);
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 999px;
+        }
+
+        /* Ana sekmeler */
+        .tabs-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 6px;
+            max-width: 680px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-btn {
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #042016;
+            border-color: var(--accent-hover);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Butonlar */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #1b2846;
+            border-color: #475569;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #042016;
+            border-color: var(--accent-hover);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: #6ee7b7;
+        }
+
+        .btn-record {
+            background: var(--danger);
+            color: #ffffff;
+            border-color: #fb7185;
+        }
+
+        .btn-record:hover:not(:disabled) {
+            background: var(--danger-hover);
+        }
+
+        .btn-recording {
+            background: var(--warn);
+            color: #1e1300;
+            border-color: #fcd34d;
+        }
+
+        .btn-sky {
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-sky:hover:not(:disabled) {
+            background: rgba(56, 189, 248, 0.24);
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Kayıt ve WAV alanı */
+        .rec-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .rec-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rec-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--text-muted);
+        }
+
+        .rec-dot.live {
+            background: var(--danger);
+            box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
+        }
+
+        .timer-chip {
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .scope-box {
+            margin-top: 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .scope-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        canvas#scopeCanvas {
+            width: 100%;
+            height: 54px;
+            display: block;
+            border-radius: 8px;
+            background: #060a13;
+        }
+
+        .status-banner {
+            margin-top: 12px;
+            padding: 10px 13px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .status-banner.ok {
+            border-color: var(--accent-border);
+            background: rgba(16, 185, 129, 0.08);
+            color: #a7f3d0;
+        }
+
+        .status-banner.warn {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.1);
+            color: #fde68a;
+        }
+
+        .player-card {
+            margin-top: 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--accent-border);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .player-card {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        audio {
+            width: 100%;
+            max-width: 300px;
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        /* Telgraf sekmesi yerleşimi */
+        .telegraph-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .telegraph-grid {
+                grid-template-columns: 5fr 7fr;
+            }
+        }
+
+        .live-buffer-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            min-height: 82px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .live-symbols {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--accent-hover);
+            letter-spacing: 0.18em;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .candidate-tag {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 8px;
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            border: 1px solid var(--accent-border);
+            letter-spacing: normal;
+        }
+
+        .tapper-btn {
+            width: 100%;
+            min-height: 136px;
+            border-radius: 22px;
+            border: 2px solid var(--accent-border);
+            background: linear-gradient(180deg, #16223d 0%, #0e1629 100%);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.06s ease, border-color 0.08s ease, box-shadow 0.08s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        .tapper-btn.pressed {
+            transform: translateY(3px) scale(0.99);
+            border-color: var(--accent-hover);
+            box-shadow: 0 3px 14px rgba(16, 185, 129, 0.4), inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .sentence-display {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px;
+            min-height: 86px;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            word-break: break-word;
+            color: var(--text-primary);
+        }
+
+        @media (min-width: 640px) {
+            .sentence-display {
+                font-size: 1.85rem;
+            }
+        }
+
+        .morse-stream-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 11px 14px;
+            min-height: 44px;
+            font-size: 0.92rem;
+            color: var(--accent-hover);
+            word-break: break-word;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            color: var(--accent-hover);
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Harf kartları ızgarası */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        @media (min-width: 480px) {
+            .cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .cards-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .letter-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+        }
+
+        .letter-card:hover {
+            border-color: var(--accent-border);
+            background: #101b32;
+            transform: translateY(-2px);
+        }
+
+        .letter-card.playing {
+            border-color: var(--accent-hover);
+            background: var(--accent-soft);
+            box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.25);
+        }
+
+        .letter-card.space-card {
+            border-style: dashed;
+            opacity: 0.65;
+            cursor: default;
+        }
+
+        .letter-card.space-card:hover {
+            transform: none;
+            border-color: var(--border-subtle);
+            background: var(--bg-input);
+        }
+
+        .card-char {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .card-morse {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-hover);
+            letter-spacing: 0.12em;
+        }
+
+        .card-rhythm {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+        }
+
+        /* Metinden morsa sekmesi */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+            .two-col {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 104px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            padding: 12px 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        /* Geçmiş listesi */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 720px) {
+            .history-item {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px dashed var(--border-subtle);
+            background: rgba(9, 15, 29, 0.55);
+            color: var(--text-muted);
+            font-size: 0.84rem;
+        }
+
+        /* Hızlı tablo */
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        @media (min-width: 540px) {
+            .sheet-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        @media (min-width: 900px) {
+            .sheet-grid {
+                grid-template-columns: repeat(9, 1fr);
+            }
+        }
+
+        .sheet-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 8px 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: border-color 0.12s ease, background-color 0.12s ease;
+        }
+
+        .sheet-btn:hover {
+            border-color: var(--accent-border);
+            background: #101b32;
+        }
+
+        /* Toast bildirimi */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            left: 18px;
+            max-width: 440px;
+            margin-left: auto;
+            z-index: 50;
+            background: #132238;
+            color: var(--text-primary);
+            border: 1px solid var(--accent-border);
+            border-radius: 14px;
+            padding: 12px 15px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            transform: translateY(14px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Üst Başlık -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="signal-lamp" aria-hidden="true">
+                    <div id="signalDot" class="signal-dot"></div>
+                </div>
+                <div>
+                    <h1 class="brand-title">
+                        Mors Kodu Stüdyosu
+                        <span class="badge-pill">Kulaklık Pratiği</span>
+                    </h1>
+                    <p class="brand-sub">Saf Web Audio bip sinyalleri • Harf harf gösterim • Canlı kayıt ve WAV indirme</p>
+                </div>
+            </div>
+            <div class="headphone-note">
+                Kulaklık takarak sessiz çalış • Yalnızca <strong>dit / dah</strong> bip üretir
+            </div>
+        </div>
+    </header>
+
+    <main class="container stack">
+        <!-- Ses ve Hız Ayarları -->
+        <section class="panel controls-grid" aria-label="Ses ve hız ayarları">
+            <div class="control-item">
+                <label for="volumeRange">
+                    <span>Ses Seviyesi</span>
+                    <span id="volumeLabel" class="control-val mono">%65</span>
+                </label>
+                <input id="volumeRange" type="range" min="0" max="100" value="65">
+            </div>
+
+            <div class="control-item">
+                <label for="wpmRange">
+                    <span>Hız (WPM)</span>
+                    <span id="wpmLabel" class="control-val mono">15 WPM</span>
+                </label>
+                <input id="wpmRange" type="range" min="5" max="30" value="15">
+            </div>
+
+            <div class="control-item">
+                <label for="freqRange">
+                    <span>Frekans (Hz)</span>
+                    <span id="freqLabel" class="control-val mono">650 Hz</span>
+                </label>
+                <input id="freqRange" type="range" min="350" max="1000" step="10" value="650">
+            </div>
+
+            <div class="control-item">
+                <label for="pauseRange">
+                    <span>Harf Bekleme Süresi</span>
+                    <span id="pauseLabel" class="control-val mono">0.75 sn</span>
+                </label>
+                <input id="pauseRange" type="range" min="350" max="1800" step="50" value="750">
+            </div>
+        </section>
+
+        <!-- Canlı Mors Kayıt ve WAV İndirme Paneli -->
+        <section class="panel" aria-label="Canlı Mors kaydı ve WAV indirme">
+            <div class="rec-header">
+                <div class="rec-title-group">
+                    <span id="recDot" class="rec-dot"></span>
+                    <h2 style="margin:0; font-size:1.02rem; font-weight:800;">Canlı Mors Kaydı &amp; WAV</h2>
+                    <span id="recBadge" class="badge-pill" style="background:rgba(148,163,184,0.12); color:#cbd5e1; border-color:#334155;">Hazır</span>
+                    <span id="recTimer" class="timer-chip mono">00:00</span>
+                </div>
+
+                <div class="btn-row">
+                    <button id="recordToggleBtn" type="button" class="btn btn-record" onclick="toggleRecording()">
+                        <span id="recordBtnLabel">Kaydı Başlat</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="scope-box">
+                <div class="scope-meta">
+                    <span>Kayıt sırasında telgraf tuşuna bas veya Mors çaldır; durdurunca WAV oluşturulur.</span>
+                    <span id="signalCountLabel" class="mono" style="color:var(--accent-hover);">0 sinyal</span>
+                </div>
+                <canvas id="scopeCanvas"></canvas>
+            </div>
+
+            <div id="downloadStatusBanner" class="status-banner">
+                Kayıt veya metin/cümle WAV dönüştürme yaptığında burada indirme ve oynatıcı durumu görünür.
+            </div>
+
+            <!-- Aktif WAV Oynatıcı ve Güvenilir İndirme Kutusu -->
+            <div id="wavPlayerBox" class="player-card hidden">
+                <div style="min-width:0;">
+                    <div id="wavTitle" style="font-size:0.88rem; font-weight:800; color:var(--accent-hover);">Mors Kaydı WAV</div>
+                    <div id="wavMeta" class="mono" style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">16-bit PCM Mono WAV</div>
+                </div>
+                <div class="btn-row">
+                    <audio id="wavAudioPlayer" controls preload="metadata"></audio>
+                    <button id="retryDownloadBtn" type="button" class="btn btn-primary btn-sm" onclick="triggerCurrentWavDownload()">
+                        WAV İndir
+                    </button>
+                    <a id="directWavLink" href="#" class="btn btn-sky btn-sm" target="_blank" rel="noopener noreferrer">
+                        Yeni Sekmede Aç
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- İki Ana Sekme -->
+        <nav class="tabs-bar" aria-label="Çalışma modları">
+            <button id="tabTextBtn" type="button" class="tab-btn" onclick="switchTab('text')">
+                Metinden Morsa &amp; Dinle
+            </button>
+            <button id="tabKeyBtn" type="button" class="tab-btn active" onclick="switchTab('key')">
+                Telgraf Tuşu (Kendin Yaz)
+            </button>
+        </nav>
+
+        <!-- SEKME 1: TELGRAF TUŞU (KENDİN YAZ) -->
+        <section id="panelKey" class="stack">
+            <div class="telegraph-grid">
+                <!-- Sol: Anahtar ve Anlık Harf Buffer -->
+                <div class="panel stack" style="gap:16px; justify-content:space-between;">
+                    <div>
+                        <h2 style="margin:0 0 4px; font-size:1.05rem; font-weight:800;">Telgraf Anahtarı</h2>
+                        <p style="margin:0; font-size:0.8rem; color:var(--text-secondary);">
+                            Tuşa kısa bas = <span class="mono" style="color:#fff;">.</span> (dit), uzun bas = <span class="mono" style="color:#fff;">-</span> (dah). Klavyede <span class="mono" style="color:#fff;">Boşluk</span> da çalışır.
+                        </p>
+                    </div>
+
+                    <div class="live-buffer-box">
+                        <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:700;">
+                            Aktif Sinyal (Harf Onaylanana Kadar)
+                        </div>
+                        <div id="liveBufferDisplay" class="live-symbols mono">
+                            <span style="font-family:inherit; font-size:0.82rem; font-weight:500; color:var(--text-muted); letter-spacing:normal;">
+                                Sinyal bekleniyor...
+                            </span>
+                        </div>
+                    </div>
+
+                    <button id="tapperButton" type="button" class="tapper-btn" aria-label="Telgraf tuşu: basılı tutarak nokta veya çizgi gönder">
+                        <span style="font-size:1rem; font-weight:800; letter-spacing:0.03em;">BASILI TUT — SİNYAL GÖNDER</span>
+                        <span class="mono" style="font-size:0.78rem; color:var(--accent-hover);">Dokun / Tıkla / [SPACE]</span>
+                    </button>
+
+                    <div class="btn-row" style="display:grid; grid-template-columns:1fr 1fr;">
+                        <button type="button" class="btn" onclick="addManualSpace()">Boşluk Ekle ( / )</button>
+                        <button type="button" class="btn" onclick="deleteLastTapItem()">Son Harfi Sil</button>
+                    </div>
+                </div>
+
+                <!-- Sağ: Kalıcı Cümle, Harf Kartları ve Bitti / Reset -->
+                <div class="panel stack" style="gap:14px; justify-content:space-between;">
+                    <div class="stack" style="gap:10px;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <h2 style="margin:0; font-size:1.05rem; font-weight:800;">Yazılan Cümle</h2>
+                                <span id="keyLetterCount" class="timer-chip mono">0 harf</span>
+                            </div>
+
+                            <div class="btn-row">
+                                <button type="button" class="btn btn-sm" onclick="playComposedSentence()">Dinle</button>
+                                <button type="button" class="btn btn-sky btn-sm" onclick="convertComposedSentenceToWav()">WAV Yap &amp; İndir</button>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="finishAndResetSentence()">Bitti / Reset</button>
+                            </div>
+                        </div>
+
+                        <div id="composedSentenceBox" class="sentence-display">
+                            <span style="font-size:0.88rem; font-weight:500; color:var(--text-muted); letter-spacing:normal;">
+                                Harfler burada yan yana birikir (örnek: D → DO → DOD → DOD SELAM). Sen "Bitti / Reset" diyene kadar silinmez.
+                            </span>
+                        </div>
+
+                        <div id="composedMorseBox" class="morse-stream-box mono">
+                            <span style="font-family:inherit; font-size:0.8rem; color:var(--text-muted);">Mors karşılığı burada görünür...</span>
+                        </div>
+                    </div>
+
+                    <div class="stack" style="gap:8px;">
+                        <div style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">
+                            Harf Harf Kartlar (Tıklayınca sadece o harfin sesini çalar)
+                        </div>
+                        <div id="keyCardsGrid" class="cards-grid">
+                            <div class="empty-state" style="grid-column:1/-1;">Henüz onaylanmış harf yok.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tamamlanan Mesajlar -->
+            <div class="panel stack" style="gap:12px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                    <div>
+                        <h2 style="margin:0; font-size:1rem; font-weight:800;">Tamamlanan Mesajlar</h2>
+                        <p style="margin:2px 0 0; font-size:0.78rem; color:var(--text-secondary);">
+                            "Bitti / Reset" butonuna bastığında cümle buraya kaydedilir ve çalışma alanı yeni cümle için sıfırlanır.
+                        </p>
+                    </div>
+                    <button id="clearHistoryBtn" type="button" class="btn btn-sm hidden" onclick="clearHistory()">Geçmişi Temizle</button>
+                </div>
+                <div id="historyContainer" class="history-list">
+                    <div class="empty-state">Henüz tamamlanmış mesaj yok.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKME 2: METİNDEN MORSA & DİNLE -->
+        <section id="panelText" class="panel stack hidden">
+            <div class="two-col">
+                <div class="stack" style="gap:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <label for="textSourceInput" style="font-size:0.88rem; font-weight:800;">Metin Girişi</label>
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-secondary); cursor:pointer;">
+                            <input id="typePreviewSound" type="checkbox" checked>
+                            <span>Yazarken harf sesi çal</span>
+                        </label>
+                    </div>
+                    <textarea id="textSourceInput" placeholder="Örn: DOD SELAM">DOD SELAM</textarea>
+                    <div style="font-size:0.74rem; color:var(--text-muted);">
+                        Ç, Ğ, İ, Ö, Ş, Ü harfleri uluslararası Mors karşılıklarına (C, G, I, O, S, U) otomatik dönüştürülür.
+                    </div>
+                    <div class="btn-row">
+                        <button id="playTextBtn" type="button" class="btn btn-primary" onclick="playTextSequence()">Mors Sesini Çal</button>
+                        <button type="button" class="btn btn-sky" onclick="convertTextInputToWav()">WAV Yap &amp; İndir</button>
+                        <button type="button" class="btn" onclick="stopAllAudio()">Durdur</button>
+                        <button type="button" class="btn" onclick="resetTextPanel()">Reset</button>
+                    </div>
+                </div>
+
+                <div class="stack" style="gap:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.88rem; font-weight:800;">Mors Kodu Çıktısı</span>
+                        <button type="button" class="btn btn-sm" onclick="copyText(document.getElementById('textMorseOutput').textContent)">Kopyala</button>
+                    </div>
+                    <div id="textMorseOutput" class="sentence-display mono" style="font-size:1.15rem; color:var(--accent-hover);">
+                        -.. --- -.. / ... . .-.. .- --
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-secondary);">
+                        <span>Harf Harf Açılım</span>
+                        <span id="textCharCount" class="mono">8 harf</span>
+                    </div>
+                    <div id="textCardsGrid" class="cards-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hızlı Alfabe Tablosu -->
+        <section class="panel" aria-label="Mors alfabesi tablosu">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div>
+                    <h2 style="margin:0; font-size:0.98rem; font-weight:800;">Mors Alfabesi Hızlı Tablosu</h2>
+                    <p style="margin:2px 0 0; font-size:0.76rem; color:var(--text-secondary);">Herhangi bir harf veya rakama tıklayarak sesini dinleyebilirsin.</p>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="toggleAlphabetSheet()">
+                    <span id="alphabetToggleLabel">Tabloyu Gizle</span>
+                </button>
+            </div>
+            <div id="alphabetGrid" class="sheet-grid"></div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        // =====================================================================
+        // 1. MORS ALFABESİ HARİTASI
+        // =====================================================================
+        const MORSE_MAP = {
+            'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
+            'F': '..-.',  'G': '--.',   'H': '....',  'I': '..',    'J': '.---',
+            'K': '-.-',   'L': '.-..',  'M': '--',    'N': '-.',    'O': '---',
+            'P': '.--.',  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
+            'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',  'Y': '-.--',
+            'Z': '--..',
+            '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+            '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+            '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--', '-': '-....-'
+        };
+
+        const REVERSE_MORSE_MAP = Object.entries(MORSE_MAP).reduce((acc, [ch, code]) => {
+            acc[code] = ch;
+            return acc;
+        }, {});
+
+        const TR_REPLACE_MAP = {
+            'ç': 'C', 'Ç': 'C',
+            'ğ': 'G', 'Ğ': 'G',
+            'ı': 'I', 'I': 'I',
+            'i': 'I', 'İ': 'I',
+            'ö': 'O', 'Ö': 'O',
+            'ş': 'S', 'Ş': 'S',
+            'ü': 'U', 'Ü': 'U'
+        };
+
+        function normalizeTr(str) {
+            return String(str || '')
+                .split('')
+                .map((c) => TR_REPLACE_MAP[c] || c.toUpperCase())
+                .join('');
+        }
+
+        function morseToDitDah(code) {
+            return String(code || '')
+                .split('')
+                .map((sym) => (sym === '.' ? 'dit' : (sym === '-' ? 'dah' : '')))
+                .filter(Boolean)
+                .join('-');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =====================================================================
+        // 2. AYARLAR VE WEB AUDIO SENTEZLEYİCİ
+        // =====================================================================
+        const config = {
+            volume: 0.65,
+            wpm: 15,
+            freq: 650,
+            letterPauseMs: 750
+        };
+
+        let audioCtx = null;
+        let oscNode = null;
+        let gainNode = null;
+        let toneStartedAtMs = 0;
+
+        // Kayıt ve WAV durumu
+        let isRecording = false;
+        let recordStartedAtMs = 0;
+        let recordTimerId = null;
+        let recordedPulses = []; // { startSec, durationSec, freq, amp }
+        let currentWavUrl = null;
+        let currentWavFilename = 'mors_kayit.wav';
+
+        // Sıralı çalma kontrolü
+        let playbackToken = 0;
+        let isPlaying = false;
+
+        // Osiloskop geçmişi
+        const scopeBars = new Array(80).fill(0);
+
+        function getDitMs() {
+            return Math.max(30, Math.round(1200 / config.wpm));
+        }
+
+        function ensureAudio() {
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (err) {
+                console.error('Web Audio başlatılamadı:', err);
+                showToast('Tarayıcı ses motoru başlatılamadı.');
+            }
+        }
+
+        function setLamp(active) {
+            const dot = document.getElementById('signalDot');
+            if (!dot) return;
+            if (active) {
+                dot.classList.add('on');
+            } else {
+                dot.classList.remove('on');
+            }
+        }
+
+        function startTone() {
+            try {
+                ensureAudio();
+                if (!audioCtx || oscNode) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(config.freq, now);
+
+                const peak = Math.max(0.005, config.volume * 0.45);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(peak, now + 0.005);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+
+                oscNode = osc;
+                gainNode = gain;
+                toneStartedAtMs = performance.now();
+                setLamp(true);
+            } catch (err) {
+                console.error('Sinyal başlatma hatası:', err);
+            }
+        }
+
+        function stopTone() {
+            try {
+                const nowMs = performance.now();
+                if (oscNode && toneStartedAtMs > 0 && isRecording) {
+                    const startSec = Math.max(0, (toneStartedAtMs - recordStartedAtMs) / 1000);
+                    const durSec = Math.max(0.025, (nowMs - toneStartedAtMs) / 1000);
+                    recordedPulses.push({
+                        startSec: startSec,
+                        durationSec: durSec,
+                        freq: config.freq,
+                        amp: Math.max(0.12, config.volume * 0.55)
+                    });
+                    updatePulseCounter();
+                }
+                toneStartedAtMs = 0;
+
+                if (!oscNode || !audioCtx) {
+                    setLamp(false);
+                    return;
+                }
+
+                const now = audioCtx.currentTime;
+                const oscToStop = oscNode;
+                const gainToStop = gainNode;
+
+                gainToStop.gain.cancelScheduledValues(now);
+                gainToStop.gain.setValueAtTime(Math.max(0.0001, gainToStop.gain.value), now);
+                gainToStop.gain.exponentialRampToValueAtTime(0.0001, now + 0.008);
+
+                setTimeout(() => {
+                    try {
+                        oscToStop.stop();
+                        oscToStop.disconnect();
+                        gainToStop.disconnect();
+                    } catch (_) {}
+                }, 14);
+
+                oscNode = null;
+                gainNode = null;
+                setLamp(false);
+            } catch (err) {
+                console.error('Sinyal durdurma hatası:', err);
+                setLamp(false);
+            }
+        }
+
+        function sleepMs(ms, token) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve(token === playbackToken);
+                }, Math.max(0, ms));
+            });
+        }
+
+        async function playToneFor(durationMs, token) {
+            if (token !== playbackToken) return false;
+            startTone();
+            const ok = await sleepMs(durationMs, token);
+            stopTone();
+            return ok;
+        }
+
+        function stopAllAudio() {
+            playbackToken += 1;
+            isPlaying = false;
+            stopTone();
+            document.querySelectorAll('.letter-card.playing').forEach((el) => el.classList.remove('playing'));
+            const playTextBtn = document.getElementById('playTextBtn');
+            if (playTextBtn) playTextBtn.textContent = 'Mors Sesini Çal';
+        }
+
+        // =====================================================================
+        // 3. 16-BIT PCM MONO WAV ÜRETİMİ VE GÜVENİLİR İNDİRME
+        // =====================================================================
+        function encodeWav16BitMono(samples, sampleRate) {
+            const numSamples = samples.length;
+            const byteRate = sampleRate * 2;
+            const dataSize = numSamples * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, text) => {
+                for (let i = 0; i < text.length; i++) {
+                    view.setUint8(offset + i, text.charCodeAt(i));
+                }
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, 2, true); // Block align
+            view.setUint16(34, 16, true); // 16-bit
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < numSamples; i++) {
+                const clamped = Math.max(-1, Math.min(1, samples[i]));
+                const pcm = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+                view.setInt16(offset, pcm, true);
+                offset += 2;
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function pulsesToWavBlob(pulses, minSec) {
+            const sampleRate = 44100;
+            const maxEnd = pulses.reduce((m, p) => Math.max(m, p.startSec + p.durationSec), 0);
+            const totalSec = Math.max(0.4, minSec || 0, maxEnd + 0.25);
+            const totalSamples = Math.max(1, Math.floor(totalSec * sampleRate));
+            const out = new Float32Array(totalSamples);
+            const rampSamples = Math.max(1, Math.floor(0.005 * sampleRate));
+
+            pulses.forEach((p) => {
+                const sIdx = Math.max(0, Math.floor(p.startSec * sampleRate));
+                const eIdx = Math.min(totalSamples, Math.floor((p.startSec + p.durationSec) * sampleRate));
+                const len = eIdx - sIdx;
+                const r = Math.min(rampSamples, Math.floor(len / 2));
+
+                for (let i = 0; i < len; i++) {
+                    let env = 1;
+                    if (r > 0) {
+                        if (i < r) env = i / r;
+                        else if (i > len - r) env = (len - i) / r;
+                    }
+                    const t = i / sampleRate;
+                    const wave = Math.sin(2 * Math.PI * p.freq * t) * p.amp * env;
+                    out[sIdx + i] = Math.max(-1, Math.min(1, out[sIdx + i] + wave));
+                }
+            });
+
+            return encodeWav16BitMono(out, sampleRate);
+        }
+
+        function morseTokensToWavBlob(tokens) {
+            const ditSec = getDitMs() / 1000;
+            const dahSec = ditSec * 3;
+            const amp = Math.max(0.15, config.volume * 0.55);
+            const pulses = [];
+            let cursor = 0.15;
+
+            tokens.forEach((tok, idx) => {
+                if (tok === '/') {
+                    cursor += ditSec * 4;
+                    return;
+                }
+                for (let i = 0; i < tok.length; i++) {
+                    const sym = tok[i];
+                    if (sym === '.' || sym === '-') {
+                        const dur = sym === '.' ? ditSec : dahSec;
+                        pulses.push({ startSec: cursor, durationSec: dur, freq: config.freq, amp: amp });
+                        cursor += dur;
+                        if (i < tok.length - 1) cursor += ditSec;
+                    }
+                }
+                if (idx < tokens.length - 1) cursor += ditSec * 3;
+            });
+
+            return pulsesToWavBlob(pulses, cursor + 0.15);
+        }
+
+        function setStatusBanner(message, type) {
+            const banner = document.getElementById('downloadStatusBanner');
+            if (!banner) return;
+            banner.textContent = message;
+            banner.className = 'status-banner' + (type ? ' ' + type : '');
+        }
+
+        function attachWavAndTryDownload(blob, filename, titleText, metaText, autoDownload) {
+            try {
+                if (currentWavUrl && currentWavUrl.startsWith('blob:')) {
+                    URL.revokeObjectURL(currentWavUrl);
+                }
+                const url = URL.createObjectURL(blob);
+                currentWavUrl = url;
+                currentWavFilename = filename || 'mors_kayit.wav';
+
+                const box = document.getElementById('wavPlayerBox');
+                const player = document.getElementById('wavAudioPlayer');
+                const directLink = document.getElementById('directWavLink');
+                const titleEl = document.getElementById('wavTitle');
+                const metaEl = document.getElementById('wavMeta');
+
+                titleEl.textContent = titleText || 'Mors WAV Kaydı';
+                metaEl.textContent = metaText || `${Math.max(1, Math.round(blob.size / 1024))} KB • 16-bit PCM WAV`;
+                player.src = url;
+                player.load();
+                directLink.href = url;
+                directLink.download = currentWavFilename;
+                box.classList.remove('hidden');
+
+                if (autoDownload) {
+                    triggerCurrentWavDownload();
+                } else {
+                    setStatusBanner('WAV dosyası hazır. Aşağıdaki oynatıcıdan dinleyebilir veya "WAV İndir" butonuna basabilirsin.', 'ok');
+                }
+            } catch (err) {
+                console.error('WAV hazırlama hatası:', err);
+                setStatusBanner('WAV URL oluşturulamadı: ' + err.message, 'warn');
+            }
+        }
+
+        function triggerCurrentWavDownload() {
+            if (!currentWavUrl) {
+                setStatusBanner('İndirilecek bir WAV kaydı henüz oluşturulmadı.', 'warn');
+                return;
+            }
+
+            try {
+                const tempAnchor = document.createElement('a');
+                tempAnchor.href = currentWavUrl;
+                tempAnchor.download = currentWavFilename;
+                tempAnchor.style.display = 'none';
+                document.body.appendChild(tempAnchor);
+                tempAnchor.click();
+                document.body.removeChild(tempAnchor);
+
+                setStatusBanner(
+                    `İndirme tetiklendi (${currentWavFilename}). Tarayıcı veya iframe önizleme penceresi indirmeyi engellerse "Yeni Sekmede Aç" bağlantısını kullanabilir ya da yukarıdaki oynatıcıdan hemen dinleyebilirsin.`,
+                    'ok'
+                );
+                showToast('WAV indirme isteği gönderildi.');
+            } catch (err) {
+                console.error('İndirme hatası:', err);
+                setStatusBanner(
+                    'Otomatik indirme engellenmiş olabilir. "Yeni Sekmede Aç" butonuna tıkla veya oynatıcıdan dinle.',
+                    'warn'
+                );
+            }
+        }
+
+        // =====================================================================
+        // 4. CANLI KAYIT KONTROLLERİ VE OSİLOSKOP
+        // =====================================================================
+        function formatClock(secFloat) {
+            const total = Math.max(0, Math.floor(secFloat || 0));
+            const m = String(Math.floor(total / 60)).padStart(2, '0');
+            const s = String(total % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updatePulseCounter() {
+            const label = document.getElementById('signalCountLabel');
+            if (!label) return;
+            const ditSec = getDitMs() / 1000;
+            let dits = 0;
+            let dahs = 0;
+            recordedPulses.forEach((p) => {
+                if (p.durationSec < ditSec * 2) dits += 1;
+                else dahs += 1;
+            });
+            label.textContent = `${recordedPulses.length} sinyal (${dits} dit, ${dahs} dah)`;
+        }
+
+        function toggleRecording() {
+            if (!isRecording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        function startRecording() {
+            ensureAudio();
+            isRecording = true;
+            recordStartedAtMs = performance.now();
+            recordedPulses = [];
+            updatePulseCounter();
+
+            const btn = document.getElementById('recordToggleBtn');
+            btn.classList.remove('btn-record');
+            btn.classList.add('btn-recording');
+            document.getElementById('recordBtnLabel').textContent = 'Kaydı Durdur';
+
+            const dot = document.getElementById('recDot');
+            dot.classList.add('live');
+
+            const badge = document.getElementById('recBadge');
+            badge.textContent = 'KAYDEDİLİYOR';
+            badge.style.background = 'rgba(244, 63, 94, 0.16)';
+            badge.style.color = '#fda4af';
+            badge.style.borderColor = 'rgba(244, 63, 94, 0.45)';
+
+            clearInterval(recordTimerId);
+            recordTimerId = setInterval(() => {
+                const elapsed = (performance.now() - recordStartedAtMs) / 1000;
+                document.getElementById('recTimer').textContent = formatClock(elapsed);
+            }, 200);
+
+            setStatusBanner('Kayıt aktif: telgraf tuşuna bas veya Mors sesi çaldır, bitince "Kaydı Durdur"a bas.', 'ok');
+            showToast('Canlı Mors kaydı başladı.');
+        }
+
+        function stopRecording() {
+            if (!isRecording) return;
+            isRecording = false;
+            clearInterval(recordTimerId);
+
+            if (oscNode) {
+                stopTone();
+            }
+
+            const elapsedSec = Math.max(0.4, (performance.now() - recordStartedAtMs) / 1000);
+            document.getElementById('recTimer').textContent = formatClock(elapsedSec);
+
+            const btn = document.getElementById('recordToggleBtn');
+            btn.classList.remove('btn-recording');
+            btn.classList.add('btn-record');
+            document.getElementById('recordBtnLabel').textContent = 'Kaydı Başlat';
+
+            const dot = document.getElementById('recDot');
+            dot.classList.remove('live');
+
+            const badge = document.getElementById('recBadge');
+            badge.textContent = 'Hazır';
+            badge.style.background = 'rgba(148, 163, 184, 0.12)';
+            badge.style.color = '#cbd5e1';
+            badge.style.borderColor = '#334155';
+
+            const wavBlob = pulsesToWavBlob(recordedPulses, elapsedSec);
+            const filename = `mors_canli_${Date.now()}.wav`;
+            const title = `Canlı Mors Kaydı (${formatClock(elapsedSec)})`;
+            const meta = `${recordedPulses.length} sinyal • ${Math.max(1, Math.round(wavBlob.size / 1024))} KB • 16-bit PCM WAV`;
+
+            attachWavAndTryDownload(wavBlob, filename, title, meta, true);
+        }
+
+        function resizeScopeCanvas() {
+            const canvas = document.getElementById('scopeCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(120, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(40, Math.floor(rect.height * dpr));
+        }
+
+        function renderScopeFrame() {
+            const canvas = document.getElementById('scopeCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width;
+                const h = canvas.height;
+                const level = oscNode ? Math.max(0.35, config.volume) : 0;
+                scopeBars.push(level);
+                if (scopeBars.length > 80) scopeBars.shift();
+
+                ctx.clearRect(0, 0, w, h);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, h / 2);
+                ctx.lineTo(w, h / 2);
+                ctx.stroke();
+
+                const step = w / scopeBars.length;
+                for (let i = 0; i < scopeBars.length; i++) {
+                    const amp = scopeBars[i];
+                    const barH = amp > 0 ? Math.max(6, amp * (h * 0.78)) : 2;
+                    const x = i * step + step * 0.2;
+                    const y = (h - barH) / 2;
+                    ctx.fillStyle = amp > 0 ? '#34d399' : (isRecording ? 'rgba(244, 63, 94, 0.3)' : 'rgba(100, 116, 139, 0.28)');
+                    ctx.fillRect(x, y, Math.max(2, step * 0.6), barH);
+                }
+            }
+            requestAnimationFrame(renderScopeFrame);
+        }
+
+        // =====================================================================
+        // 5. TELGRAF TUŞU (KENDİN YAZ — CÜMLE BİRİKTİRME & BITTI / RESET)
+        // =====================================================================
+        const tapperBtn = document.getElementById('tapperButton');
+        let tapDownAtMs = 0;
+        let tapIsDown = false;
+        let currentBuffer = '';
+        let commitTimerId = null;
+        let autoSpaceTimerId = null;
+
+        // Her öğe: { char: 'D', morse: '-..' } veya { char: ' ', morse: '/' }
+        let composedItems = [];
+        let completedHistory = [];
+
+        function updateLiveBufferView() {
+            const box = document.getElementById('liveBufferDisplay');
+            if (!box) return;
+
+            if (!currentBuffer) {
+                box.innerHTML = '<span style="font-family:inherit; font-size:0.82rem; font-weight:500; color:var(--text-muted); letter-spacing:normal;">Sinyal bekleniyor...</span>';
+                return;
+            }
+
+            // Yazarken asla '?' göstermeden varsa aday harfi yanına koyar
+            const candidate = REVERSE_MORSE_MAP[currentBuffer];
+            if (candidate) {
+                box.innerHTML = `<span>${escapeHtml(currentBuffer)}</span><span class="candidate-tag">${escapeHtml(candidate)}</span>`;
+            } else {
+                box.innerHTML = `<span style="color:#fde68a;">${escapeHtml(currentBuffer)}</span>`;
+            }
+        }
+
+        function commitCurrentBuffer() {
+            if (!currentBuffer) return;
+            const matched = REVERSE_MORSE_MAP[currentBuffer];
+            if (matched) {
+                composedItems.push({ char: matched, morse: currentBuffer });
+                renderComposedView();
+            } else {
+                showToast(`"${currentBuffer}" geçerli bir Mors harfi değil.`);
+            }
+            currentBuffer = '';
+            updateLiveBufferView();
+        }
+
+        function renderComposedView() {
+            const sentenceBox = document.getElementById('composedSentenceBox');
+            const morseBox = document.getElementById('composedMorseBox');
+            const cardsGrid = document.getElementById('keyCardsGrid');
+            const countBadge = document.getElementById('keyLetterCount');
+
+            const letterTotal = composedItems.filter((it) => it.char !== ' ').length;
+            countBadge.textContent = `${letterTotal} harf`;
+
+            if (composedItems.length === 0) {
+                sentenceBox.innerHTML = '<span style="font-size:0.88rem; font-weight:500; color:var(--text-muted); letter-spacing:normal;">Harfler burada yan yana birikir (örnek: D → DO → DOD → DOD SELAM). Sen "Bitti / Reset" diyene kadar silinmez.</span>';
+                morseBox.innerHTML = '<span style="font-family:inherit; font-size:0.8rem; color:var(--text-muted);">Mors karşılığı burada görünür...</span>';
+                cardsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Henüz onaylanmış harf yok.</div>';
+                return;
+            }
+
+            const textStr = composedItems.map((it) => it.char).join('');
+            const morseStr = composedItems.map((it) => it.morse).join(' ');
+
+            sentenceBox.innerHTML = `${escapeHtml(textStr)}<span class="cursor-blink">|</span>`;
+            morseBox.textContent = morseStr;
+
+            cardsGrid.innerHTML = '';
+            composedItems.forEach((it, idx) => {
+                const cardId = `comp-card-${idx}`;
+                if (it.char === ' ') {
+                    const div = document.createElement('div');
+                    div.id = cardId;
+                    div.className = 'letter-card space-card';
+                    div.innerHTML = `<span class="card-char" style="font-size:0.85rem; color:var(--text-muted);">BOŞLUK</span><span class="card-morse mono">/</span>`;
+                    cardsGrid.appendChild(div);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = cardId;
+                    btn.className = 'letter-card';
+                    btn.onclick = () => playSingleLetter(it.char, it.morse, cardId);
+                    btn.innerHTML = `
+                        <span class="card-char">${escapeHtml(it.char)}</span>
+                        <span class="card-morse mono">${escapeHtml(it.morse)}</span>
+                        <span class="card-rhythm">${escapeHtml(morseToDitDah(it.morse))}</span>
+                    `;
+                    cardsGrid.appendChild(btn);
+                }
+            });
+            cardsGrid.scrollTop = cardsGrid.scrollHeight;
+        }
+
+        function onTapStart(e) {
+            if (e && e.type === 'keydown') {
+                const keyTabVisible = !document.getElementById('panelKey').classList.contains('hidden');
+                if (!keyTabVisible) return;
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+                if (e.code !== 'Space') return;
+                e.preventDefault();
+                if (e.repeat) return;
+            }
+            if (tapIsDown) return;
+
+            tapIsDown = true;
+            tapDownAtMs = performance.now();
+            clearTimeout(commitTimerId);
+            clearTimeout(autoSpaceTimerId);
+
+            tapperBtn.classList.add('pressed');
+            startTone();
+        }
+
+        function onTapEnd(e) {
+            if (e && e.type === 'keyup' && e.code !== 'Space') return;
+            if (!tapIsDown) return;
+
+            tapIsDown = false;
+            tapperBtn.classList.remove('pressed');
+            stopTone();
+
+            const holdMs = performance.now() - tapDownAtMs;
+            const symbol = holdMs < 185 ? '.' : '-';
+
+            if (currentBuffer.length >= 6) {
+                currentBuffer = '';
+            }
+            currentBuffer += symbol;
+            updateLiveBufferView();
+
+            commitTimerId = setTimeout(() => {
+                commitCurrentBuffer();
+            }, config.letterPauseMs);
+
+            const wordGapMs = Math.max(1800, config.letterPauseMs * 2.6);
+            autoSpaceTimerId = setTimeout(() => {
+                if (composedItems.length > 0 && composedItems[composedItems.length - 1].char !== ' ') {
+                    composedItems.push({ char: ' ', morse: '/' });
+                    renderComposedView();
+                }
+            }, wordGapMs);
+        }
+
+        function addManualSpace() {
+            clearTimeout(commitTimerId);
+            clearTimeout(autoSpaceTimerId);
+            commitCurrentBuffer();
+            if (composedItems.length > 0 && composedItems[composedItems.length - 1].char !== ' ') {
+                composedItems.push({ char: ' ', morse: '/' });
+                renderComposedView();
+            }
+        }
+
+        function deleteLastTapItem() {
+            clearTimeout(commitTimerId);
+            clearTimeout(autoSpaceTimerId);
+            if (currentBuffer.length > 0) {
+                currentBuffer = currentBuffer.slice(0, -1);
+                updateLiveBufferView();
+                return;
+            }
+            if (composedItems.length > 0) {
+                composedItems.pop();
+                renderComposedView();
+            }
+        }
+
+        function finishAndResetSentence() {
+            clearTimeout(commitTimerId);
+            clearTimeout(autoSpaceTimerId);
+            commitCurrentBuffer();
+
+            while (composedItems.length > 0 && composedItems[composedItems.length - 1].char === ' ') {
+                composedItems.pop();
+            }
+
+            if (composedItems.length === 0) {
+                currentBuffer = '';
+                updateLiveBufferView();
+                renderComposedView();
+                showToast('Çalışma alanı sıfırlandı.');
+                return;
+            }
+
+            const finalText = composedItems.map((it) => it.char).join('');
+            const finalMorse = composedItems.map((it) => it.morse).join(' ');
+            const timeLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            completedHistory.unshift({
+                id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
+                text: finalText,
+                morse: finalMorse,
+                time: timeLabel
+            });
+
+            composedItems = [];
+            currentBuffer = '';
+            updateLiveBufferView();
+            renderComposedView();
+            renderHistory();
+            showToast(`"${finalText}" geçmişe kaydedildi ve yeni cümle için sıfırlandı.`);
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            const clearBtn = document.getElementById('clearHistoryBtn');
+
+            if (completedHistory.length === 0) {
+                clearBtn.classList.add('hidden');
+                container.innerHTML = '<div class="empty-state">Henüz tamamlanmış mesaj yok.</div>';
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            container.innerHTML = '';
+
+            completedHistory.forEach((entry, index) => {
+                const row = document.createElement('div');
+                row.className = 'history-item';
+                row.innerHTML = `
+                    <div style="min-width:0;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span class="mono" style="font-size:0.72rem; color:var(--accent-hover);">#${completedHistory.length - index}</span>
+                            <strong style="font-size:1rem; word-break:break-word;">${escapeHtml(entry.text)}</strong>
+                            <span style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(entry.time)}</span>
+                        </div>
+                        <div class="mono" style="font-size:0.84rem; color:var(--accent-hover); margin-top:3px; word-break:break-word;">${escapeHtml(entry.morse)}</div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-sm" onclick="playMorseString('${encodeURIComponent(entry.morse)}')">Dinle</button>
+                        <button type="button" class="btn btn-sky btn-sm" onclick="convertHistoryEntryToWav('${entry.id}')">WAV Yap &amp; İndir</button>
+                        <button type="button" class="btn btn-sm" onclick="copyText('${encodeURIComponent(entry.morse)}', true)">Kopyala</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function clearHistory() {
+            completedHistory = [];
+            renderHistory();
+            showToast('Tamamlanan mesajlar temizlendi.');
+        }
+
+        function convertHistoryEntryToWav(entryId) {
+            const item = completedHistory.find((h) => h.id === entryId);
+            if (!item) return;
+            const tokens = item.morse.trim().split(/\s+/).filter(Boolean);
+            const blob = morseTokensToWavBlob(tokens);
+            const safeName = (normalizeTr(item.text).replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20) || 'mors_mesaj') + '.wav';
+            attachWavAndTryDownload(blob, safeName, `Mesaj WAV: ${item.text}`, `${item.morse} • ${Math.max(1, Math.round(blob.size / 1024))} KB`, true);
+        }
+
+        function convertComposedSentenceToWav() {
+            commitCurrentBuffer();
+            if (composedItems.length === 0) {
+                showToast('Önce telgraf tuşuyla bir harf veya cümle yaz.');
+                return;
+            }
+            const textStr = composedItems.map((it) => it.char).join('');
+            const tokens = composedItems.map((it) => it.morse);
+            const blob = morseTokensToWavBlob(tokens);
+            const safeName = (normalizeTr(textStr).replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20) || 'mors_cumle') + '.wav';
+            attachWavAndTryDownload(blob, safeName, `Cümle WAV: ${textStr}`, `${tokens.join(' ')} • ${Math.max(1, Math.round(blob.size / 1024))} KB`, true);
+        }
+
+        // =====================================================================
+        // 6. ÇALMA FONKSİYONLARI (TEK HARF, CÜMLE VE METİN SEKME)
+        // =====================================================================
+        async function playSingleLetter(char, morse, cardId) {
+            stopAllAudio();
+            const token = playbackToken;
+            isPlaying = true;
+
+            const card = cardId ? document.getElementById(cardId) : null;
+            if (card) card.classList.add('playing');
+
+            const dit = getDitMs();
+            const dah = dit * 3;
+
+            for (let i = 0; i < morse.length; i++) {
+                if (token !== playbackToken) break;
+                const sym = morse[i];
+                const ok = await playToneFor(sym === '.' ? dit : dah, token);
+                if (!ok) break;
+                if (i < morse.length - 1) {
+                    const gapOk = await sleepMs(dit, token);
+                    if (!gapOk) break;
+                }
+            }
+
+            if (card) card.classList.remove('playing');
+            if (token === playbackToken) isPlaying = false;
+        }
+
+        async function playComposedSentence() {
+            commitCurrentBuffer();
+            if (composedItems.length === 0) {
+                showToast('Dinlemek için önce telgraf tuşuyla harf yaz.');
+                return;
+            }
+            stopAllAudio();
+            const token = playbackToken;
+            isPlaying = true;
+
+            const dit = getDitMs();
+            const dah = dit * 3;
+
+            for (let i = 0; i < composedItems.length; i++) {
+                if (token !== playbackToken) break;
+                const item = composedItems[i];
+                const card = document.getElementById(`comp-card-${i}`);
+
+                if (item.char === ' ') {
+                    if (card) card.classList.add('playing');
+                    const spOk = await sleepMs(dit * 4, token);
+                    if (card) card.classList.remove('playing');
+                    if (!spOk) break;
+                    continue;
+                }
+
+                if (card) {
+                    card.classList.add('playing');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                for (let s = 0; s < item.morse.length; s++) {
+                    if (token !== playbackToken) break;
+                    const ok = await playToneFor(item.morse[s] === '.' ? dit : dah, token);
+                    if (!ok) break;
+                    if (s < item.morse.length - 1) {
+                        const gOk = await sleepMs(dit, token);
+                        if (!gOk) break;
+                    }
+                }
+
+                if (card) card.classList.remove('playing');
+                if (i < composedItems.length - 1 && token === playbackToken) {
+                    const lOk = await sleepMs(dit * 3, token);
+                    if (!lOk) break;
+                }
+            }
+
+            if (token === playbackToken) isPlaying = false;
+        }
+
+        async function playMorseString(encodedMorse) {
+            const morseStr = decodeURIComponent(encodedMorse || '');
+            if (!morseStr.trim()) return;
+            stopAllAudio();
+            const token = playbackToken;
+            isPlaying = true;
+
+            const dit = getDitMs();
+            const dah = dit * 3;
+            const tokens = morseStr.trim().split(/\s+/);
+
+            for (let t = 0; t < tokens.length; t++) {
+                if (token !== playbackToken) break;
+                const tok = tokens[t];
+                if (tok === '/') {
+                    const spOk = await sleepMs(dit * 4, token);
+                    if (!spOk) break;
+                    continue;
+                }
+                for (let s = 0; s < tok.length; s++) {
+                    if (token !== playbackToken) break;
+                    const ok = await playToneFor(tok[s] === '.' ? dit : dah, token);
+                    if (!ok) break;
+                    if (s < tok.length - 1) {
+                        const gOk = await sleepMs(dit, token);
+                        if (!gOk) break;
+                    }
+                }
+                if (t < tokens.length - 1 && token === playbackToken) {
+                    const wOk = await sleepMs(dit * 3, token);
+                    if (!wOk) break;
+                }
+            }
+
+            if (token === playbackToken) isPlaying = false;
+        }
+
+        // =====================================================================
+        // 7. METİNDEN MORSA & DİNLE SEKME MANTIĞI
+        // =====================================================================
+        function updateTextWorkspace() {
+            const inputEl = document.getElementById('textSourceInput');
+            const morseOutEl = document.getElementById('textMorseOutput');
+            const cardsGrid = document.getElementById('textCardsGrid');
+            const countEl = document.getElementById('textCharCount');
+
+            const normalized = normalizeTr(inputEl.value);
+            const chars = normalized.split('');
+            const tokens = [];
+            let letterCount = 0;
+
+            cardsGrid.innerHTML = '';
+
+            chars.forEach((ch, idx) => {
+                const cardId = `txt-card-${idx}`;
+                if (ch === ' ' || ch === '\n') {
+                    tokens.push('/');
+                    const div = document.createElement('div');
+                    div.id = cardId;
+                    div.className = 'letter-card space-card';
+                    div.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">BOŞLUK</span><span class="card-morse mono">/</span>`;
+                    cardsGrid.appendChild(div);
+                    return;
+                }
+
+                const code = MORSE_MAP[ch];
+                if (code) {
+                    letterCount += 1;
+                    tokens.push(code);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = cardId;
+                    btn.className = 'letter-card';
+                    btn.onclick = () => playSingleLetter(ch, code, cardId);
+                    btn.innerHTML = `
+                        <span class="card-char">${escapeHtml(ch)}</span>
+                        <span class="card-morse mono">${escapeHtml(code)}</span>
+                        <span class="card-rhythm">${escapeHtml(morseToDitDah(code))}</span>
+                    `;
+                    cardsGrid.appendChild(btn);
+                }
+            });
+
+            if (tokens.length === 0) {
+                morseOutEl.innerHTML = '<span style="font-family:inherit; font-size:0.86rem; color:var(--text-muted);">Metin yazdıkça Mors kodu burada görünür...</span>';
+                cardsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Harf kartları burada listelenir.</div>';
+            } else {
+                morseOutEl.textContent = tokens.join(' ');
+            }
+
+            countEl.textContent = `${letterCount} harf`;
+        }
+
+        async function playTextSequence() {
+            const normalized = normalizeTr(document.getElementById('textSourceInput').value);
+            if (!normalized.trim()) {
+                showToast('Önce çalmak için bir metin yaz.');
+                return;
+            }
+
+            stopAllAudio();
+            const token = playbackToken;
+            isPlaying = true;
+            const playTextBtn = document.getElementById('playTextBtn');
+            if (playTextBtn) playTextBtn.textContent = 'Çalınıyor...';
+
+            const dit = getDitMs();
+            const dah = dit * 3;
+            const chars = normalized.split('');
+
+            for (let i = 0; i < chars.length; i++) {
+                if (token !== playbackToken) break;
+                const ch = chars[i];
+                const card = document.getElementById(`txt-card-${i}`);
+
+                if (ch === ' ' || ch === '\n') {
+                    if (card) card.classList.add('playing');
+                    const spOk = await sleepMs(dit * 4, token);
+                    if (card) card.classList.remove('playing');
+                    if (!spOk) break;
+                    continue;
+                }
+
+                const code = MORSE_MAP[ch];
+                if (!code) continue;
+
+                if (card) {
+                    card.classList.add('playing');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                for (let s = 0; s < code.length; s++) {
+                    if (token !== playbackToken) break;
+                    const ok = await playToneFor(code[s] === '.' ? dit : dah, token);
+                    if (!ok) break;
+                    if (s < code.length - 1) {
+                        const gOk = await sleepMs(dit, token);
+                        if (!gOk) break;
+                    }
+                }
+
+                if (card) card.classList.remove('playing');
+                if (i < chars.length - 1 && token === playbackToken) {
+                    const lOk = await sleepMs(dit * 3, token);
+                    if (!lOk) break;
+                }
+            }
+
+            if (token === playbackToken) {
+                isPlaying = false;
+                if (playTextBtn) playTextBtn.textContent = 'Mors Sesini Çal';
+            }
+        }
+
+        function convertTextInputToWav() {
+            const normalized = normalizeTr(document.getElementById('textSourceInput').value);
+            const tokens = [];
+            normalized.split('').forEach((ch) => {
+                if (ch === ' ' || ch === '\n') tokens.push('/');
+                else if (MORSE_MAP[ch]) tokens.push(MORSE_MAP[ch]);
+            });
+
+            if (tokens.length === 0) {
+                showToast('WAV oluşturmak için önce metin kutusuna bir şeyler yaz.');
+                return;
+            }
+
+            const blob = morseTokensToWavBlob(tokens);
+            const safeName = (normalized.replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20) || 'mors_metin') + '.wav';
+            attachWavAndTryDownload(blob, safeName, `Metin WAV: ${normalized.slice(0, 28)}`, `${tokens.join(' ')} • ${Math.max(1, Math.round(blob.size / 1024))} KB`, true);
+        }
+
+        function resetTextPanel() {
+            stopAllAudio();
+            document.getElementById('textSourceInput').value = '';
+            updateTextWorkspace();
+        }
+
+        // =====================================================================
+        // 8. SEKME, AYARLAR, ALFABE TABLOSU VE KOPYALAMA
+        // =====================================================================
+        function switchTab(tab) {
+            stopAllAudio();
+            const tabTextBtn = document.getElementById('tabTextBtn');
+            const tabKeyBtn = document.getElementById('tabKeyBtn');
+            const panelText = document.getElementById('panelText');
+            const panelKey = document.getElementById('panelKey');
+
+            if (tab === 'text') {
+                tabTextBtn.classList.add('active');
+                tabKeyBtn.classList.remove('active');
+                panelText.classList.remove('hidden');
+                panelKey.classList.add('hidden');
+            } else {
+                tabKeyBtn.classList.add('active');
+                tabTextBtn.classList.remove('active');
+                panelKey.classList.remove('hidden');
+                panelText.classList.add('hidden');
+            }
+        }
+
+        function buildAlphabetGrid() {
+            const grid = document.getElementById('alphabetGrid');
+            grid.innerHTML = '';
+            const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+            keys.forEach((ch) => {
+                const code = MORSE_MAP[ch];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'sheet-btn';
+                btn.onclick = () => playSingleLetter(ch, code, null);
+                btn.innerHTML = `<strong style="font-size:0.95rem;">${escapeHtml(ch)}</strong><span class="mono" style="font-size:0.78rem; color:var(--accent-hover);">${escapeHtml(code)}</span>`;
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleAlphabetSheet() {
+            const grid = document.getElementById('alphabetGrid');
+            const label = document.getElementById('alphabetToggleLabel');
+            const hidden = grid.classList.toggle('hidden');
+            label.textContent = hidden ? 'Tabloyu Göster' : 'Tabloyu Gizle';
+        }
+
+        function copyText(rawOrEncoded, isEncoded) {
+            const text = isEncoded ? decodeURIComponent(rawOrEncoded || '') : String(rawOrEncoded || '');
+            if (!text || text === '...') {
+                showToast('Kopyalanacak Mors kodu bulunamadı.');
+                return;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Mors kodu panoya kopyalandı.');
+            } catch (_) {
+                showToast('Kopyalama işlemi başarısız oldu.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 2500);
+        }
+
+        // Olay dinleyicilerini bağla
+        document.getElementById('volumeRange').addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            config.volume = v / 100;
+            document.getElementById('volumeLabel').textContent = `%${v}`;
+        });
+
+        document.getElementById('wpmRange').addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            config.wpm = v;
+            document.getElementById('wpmLabel').textContent = `${v} WPM`;
+        });
+
+        document.getElementById('freqRange').addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            config.freq = v;
+            document.getElementById('freqLabel').textContent = `${v} Hz`;
+        });
+
+        document.getElementById('pauseRange').addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            config.letterPauseMs = v;
+            document.getElementById('pauseLabel').textContent = `${(v / 1000).toFixed(2)} sn`;
+        });
+
+        document.getElementById('textSourceInput').addEventListener('input', (e) => {
+            updateTextWorkspace();
+            if (document.getElementById('typePreviewSound').checked && !isPlaying) {
+                const val = document.getElementById('textSourceInput').value;
+                if (val.length > 0 && e.inputType !== 'deleteContentBackward') {
+                    const last = normalizeTr(val.slice(-1));
+                    const code = MORSE_MAP[last];
+                    if (code) {
+                        playSingleLetter(last, code, `txt-card-${val.length - 1}`);
+                    }
+                }
+            }
+        });
+
+        tapperBtn.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            onTapStart(e);
+        });
+        window.addEventListener('pointerup', onTapEnd);
+        window.addEventListener('pointercancel', onTapEnd);
+        window.addEventListener('keydown', onTapStart);
+        window.addEventListener('keyup', onTapEnd);
+        window.addEventListener('resize', resizeScopeCanvas);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildAlphabetGrid();
+            updateTextWorkspace();
+            renderComposedView();
+            renderHistory();
+            resizeScopeCanvas();
+            requestAnimationFrame(renderScopeFrame);
+        });
+    </script>
+</body>
+</html>
